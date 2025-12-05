@@ -42,7 +42,7 @@ export function CreateRFP({ rfpList, setRfpList }: any) {
           value={text}
           onChange={(e) => setText(e.target.value)}
           rows={6}
-          className="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#2E1F1B] focus:outline-none transition text-[#2E1F1B]"
+          className="w-full p-4 border border-gray-300 rounded-lg focus:ring-1 focus:ring-[#2E1F1B] focus:outline-none transition text-[#2E1F1B] bg-gray-100"
           placeholder="Describe your RFP requirements..."
         />
         <p className="text-[#2E1F1B] mt-2 text-sm">

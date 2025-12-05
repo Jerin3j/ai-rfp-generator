@@ -24,13 +24,13 @@ export function Vendors({ vendors, setVendors }: any) {
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#2E1F1B] focus:outline-none transition"
+          className="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-1 focus:ring-[#2E1F1B] focus:outline-none transition bg-gray-100"
           placeholder="Vendor Name"
         />
         <input
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#2E1F1B] focus:outline-none transition"
+          className="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-1 focus:ring-[#2E1F1B] focus:outline-none transition bg-gray-100"
           placeholder="Vendor Email"
         />
         <button
