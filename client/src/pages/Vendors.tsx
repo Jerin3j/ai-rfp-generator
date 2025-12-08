@@ -1,18 +1,94 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+type Vendor = {
+  _id?: string;
+  name: string;
+  email: string;
+};
+export function Vendors() {
+  const [vendors, setVendors] = useState<Vendor[]>([]);
+  const [name, setName] = useState(localStorage.getItem("vendor_name") || "");
+  const [email, setEmail] = useState(
+    localStorage.getItem("vendor_email") || ""
+  );
 
-export function Vendors({ vendors, setVendors }: any) {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  // Save inputs to localStorage
+  useEffect(() => {
+    localStorage.setItem("vendor_name", name);
+    localStorage.setItem("vendor_email", email);
+  }, [name, email]);
 
-  function add() {
-    if (!name.trim() || !email.trim()) return;
-    setVendors((s: any) => [{ id: Date.now(), name, email }, ...s]);
-    setName("");
-    setEmail("");
+  // Fetch vendors on load
+  async function fetchVendors() {
+    try {
+      const res = await fetch(
+        `${import.meta.env.VITE_BACKEND_URL}/api/vendors/all`
+      );
+      const data = await res.json();
+      if (data.success) {
+        setVendors(data.vendors);
+      }
+    } catch (err) {
+      console.error("Fetch vendors error:", err);
+    }
   }
 
-  function remove(id: number) {
-    setVendors((s: any) => s.filter((v: any) => v.id !== id));
+  useEffect(() => {
+    fetchVendors();
+  }, []);
+
+  // Add vendor
+  async function add() {
+    if (!name.trim() || !email.trim()) return;
+
+    try {
+      const res = await fetch(
+        `${import.meta.env.VITE_BACKEND_URL}/api/vendors/add`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email }),
+        }
+      );
+
+      const data = await res.json();
+
+      if (data.success) {
+        setVendors((s) => [data.vendor, ...s]);
+        setName("");
+        setEmail("");
+        localStorage.removeItem("vendor_name");
+        localStorage.removeItem("vendor_email");
+      } else {
+        alert(data.error || "Failed to add vendor");
+      }
+    } catch (err) {
+      console.error("Add vendor error:", err);
+    }
+  }
+
+  async function removeVendor(id: string) {
+    if (!id) return;
+
+    try {
+      const res = await fetch(
+        `${import.meta.env.VITE_BACKEND_URL}/api/vendors/delete/${id}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      const data = await res.json();
+
+      if (data.success) {
+        setVendors((prev: any[]) => prev.filter((v) => v._id !== id));
+      } else {
+        console.error("Delete failed:", data.error);
+        alert("Failed to delete vendor");
+      }
+    } catch (err) {
+      console.error("Delete vendor error:", err);
+      alert("Server Error:");
+    }
   }
 
   return (
@@ -23,14 +99,16 @@ export function Vendors({ vendors, setVendors }: any) {
       <div className="bg-white p-6 rounded-xl shadow-md mb-6 flex flex-col md:flex-row gap-4">
         <input
           value={name}
+          required
           onChange={(e) => setName(e.target.value)}
-          className="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-1 focus:ring-[#2E1F1B] focus:outline-none transition bg-gray-100"
+          className="flex-1 p-3 border text-[#2E1F1B] border-gray-300 rounded-lg focus:ring-1 focus:ring-[#2E1F1B] bg-gray-100"
           placeholder="Vendor Name"
         />
         <input
           value={email}
+          required
           onChange={(e) => setEmail(e.target.value)}
-          className="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-1 focus:ring-[#2E1F1B] focus:outline-none transition bg-gray-100"
+          className="flex-1 p-3 border text-[#2E1F1B] border-gray-300 rounded-lg focus:ring-1 focus:ring-[#2E1F1B] bg-gray-100"
           placeholder="Vendor Email"
         />
         <button
@@ -46,25 +124,37 @@ export function Vendors({ vendors, setVendors }: any) {
         <table className="w-full table-auto border-collapse">
           <thead>
             <tr className="bg-gray-100">
-              <th className="py-3 px-4 text-left font-medium text-gray-700">Name</th>
-              <th className="py-3 px-4 text-left font-medium text-gray-700">Email</th>
+              <th className="py-3 px-4 text-left font-medium text-[#2E1F1B]">
+                Name
+              </th>
+              <th className="py-3 px-4 text-left font-medium text-[#2E1F1B]">
+                Email
+              </th>
               <th className="py-3 px-4"></th>
             </tr>
           </thead>
           <tbody>
             {vendors.length > 0 ? (
-              vendors.map((v: any, idx: number) => (
+              vendors.map((v: any, idx) => (
                 <tr
-                  key={v.id}
+                  key={v._id}
                   className={`${
                     idx % 2 === 0 ? "bg-gray-50" : "bg-white"
                   } hover:bg-gray-100 transition`}
                 >
-                  <td className="py-3 px-4">{v.name}</td>
-                  <td className="py-3 px-4">{v.email}</td>
+                  <td className="py-3 px-4 text-black">{v.name}</td>
+                  <td className="py-3 px-4 text-black">{v.email}</td>
                   <td className="py-3 px-4">
                     <button
-                      onClick={() => remove(v.id)}
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            "Are you sure you want to delete this vendor?"
+                          )
+                        ) {
+                          removeVendor(v._id);
+                        }
+                      }}
                       className="px-3 py-1 border border-red-400 text-red-500 rounded-lg hover:bg-red-50 transition"
                     >
                       Delete
