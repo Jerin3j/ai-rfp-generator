@@ -1,4 +1,4 @@
-import Vendor from "../../models/Vendor.model";
+import Vendor from "../models/Vendor.model";
 
 export const getVendors = async (req, res) => {
   try {

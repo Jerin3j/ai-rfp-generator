@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { fetchGmailBody, fetchGmailMetadata } from "../services/gmailRead.services";
 import { generateReplayEmail } from "../services/ai.service";
-import EmailReply from "../../models/EmailReplay";
+import EmailReply from "../models/EmailReplay";
 
 export async function fetchVendorReplies(req: Request, res: Response) {
   try {

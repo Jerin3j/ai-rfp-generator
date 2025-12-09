@@ -1,4 +1,4 @@
-import mongoose from "../src/utils/db";
+import mongoose from "../utils/db";
 
 const RfpSchema = new mongoose.Schema(
   {

@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { generateRFP } from "../services/ai.service";
-import { Rfp } from "../../models/Rfp.model";
+import { Rfp } from "../models/Rfp.model";
 
 export const generateRFPController = async (req: Request, res: Response) => {
   try {

@@ -1,4 +1,4 @@
-import { Rfp } from "../../models/Rfp.model";
+import { Rfp } from "../models/Rfp.model";
 
 export const getRfps = async (req, res) => {
   try {

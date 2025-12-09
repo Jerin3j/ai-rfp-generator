@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import nodemailer from "nodemailer";
-import { Rfp } from "../../models/Rfp.model";
+import { Rfp } from "../models/Rfp.model";
 
 // small helper to escape text for including inside HTML
 function escapeHtml(str: string) {
