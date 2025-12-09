@@ -1,10 +1,11 @@
 import Groq from "groq-sdk";
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+const MODEL_NAME = "llama-3.3-70b-versatile"
 
 export async function generateRFP(userText: string) {
   const completion = await groq.chat.completions.create({
-    model: "llama-3.3-70b-versatile",
+    model: MODEL_NAME,
     response_format: { type: "json_object" },
     messages: [
       {
@@ -36,4 +37,41 @@ export async function generateRFP(userText: string) {
   });
 
   return JSON.parse(completion.choices[0].message.content);
+}
+
+export async function generateReplayEmail(vendorEmailBody: string) {
+  try {
+    // 1. Safety: Remove signatures & useless content
+    const cleaned = vendorEmailBody
+      .replace(/On .* wrote:.*/s, "") // remove threads
+      .replace(/Sent from my .*/gi, "")
+      .replace(/--[\s\S]*/g, "")      // remove signature part
+      .trim();
+
+    // 2. Reduce token usage (VERY IMPORTANT)
+    const trimmed = cleaned.substring(0, 2000); // limit to 2000 chars max
+
+    const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+
+    const prompt = `
+      Extract ONLY the key purchase requirements mentioned by the vendor.
+      DO NOT rewrite the entire email.
+      DO NOT generate long output.
+      Max 5 lines.
+
+      Vendor email:
+      ${trimmed}
+    `;
+
+    const response = await groq.chat.completions.create({
+      model: "llama-3.1-8b-instant", // ❗smaller model = fewer tokens
+      messages: [{ role: "user", content: prompt }],
+      max_tokens: 300,
+    });
+
+    return response.choices[0].message.content;
+  } catch (error) {
+    console.error("AI error:", error);
+    throw error;
+  }
 }

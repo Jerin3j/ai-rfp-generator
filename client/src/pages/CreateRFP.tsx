@@ -1,12 +1,14 @@
 import { useState, useEffect } from "react";
 import { LoadingDots } from "../components/LoadingDots";
 import jsPDF from "jspdf";
+import Modal from "../components/Modal";
 
 export function CreateRFP({ rfpList, setRfpList }: any) {
   const [text, setText] = useState("");
   const [preview, setPreview] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [tab, setTab] = useState<"preview" | "json">("preview");
+  const [modalOpen, setModalOpen] = useState(false);
 
   // Load saved input and preview from localStorage
   useEffect(() => {
@@ -70,7 +72,7 @@ export function CreateRFP({ rfpList, setRfpList }: any) {
       );
       const data = await res.json();
       if (data.success) {
-        alert("RFP saved to database!");
+        setModalOpen(true);
         setRfpList((s: any) => [preview, ...s]);
         setPreview(null);
         setText("");
@@ -266,6 +268,12 @@ export function CreateRFP({ rfpList, setRfpList }: any) {
           </button>
         </div>
       </div>
+      <Modal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title="🎉 RFP Created Successfully!"
+        message="Your RFP has been created and saved."
+      />
     </div>
   );
 }

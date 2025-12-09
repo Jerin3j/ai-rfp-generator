@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Modal from "../components/Modal";
 type Vendor = {
   _id?: string;
   name: string;
@@ -10,6 +11,7 @@ export function Vendors() {
   const [email, setEmail] = useState(
     localStorage.getItem("vendor_email") || ""
   );
+  const [modalOpen, setModalOpen] = useState(false);
 
   // Save inputs to localStorage
   useEffect(() => {
@@ -58,6 +60,7 @@ export function Vendors() {
         setEmail("");
         localStorage.removeItem("vendor_name");
         localStorage.removeItem("vendor_email");
+        setModalOpen(true);
       } else {
         alert(data.error || "Failed to add vendor");
       }
@@ -172,6 +175,12 @@ export function Vendors() {
           </tbody>
         </table>
       </div>
+      <Modal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title="Vendor Successfully!"
+        message="Added new vendor to the list."
+      />
     </div>
   );
 }
